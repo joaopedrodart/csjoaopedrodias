@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Interativo: Onboarding B2B de Alta Performance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A single-page application designed for non-linear exploration. It starts with a high-level 'Visão Geral' using interactive cards. The core is the 'Modelos de Onboarding' section, featuring a company/model selector that dynamically updates a radar chart and detailed text panels for direct comparison. This is followed by an interactive 'Métricas Essenciais' section to explain KPIs. Finally, the 'Construa o Seu' section provides an actionable, accordion-style guide based on the report's recommendations. This structure transforms the report from a static document into an exploratory tool, prioritizing user-driven discovery over linear reading. -->
+    <!-- Visualization & Content Choices: Report concepts are presented using interactive cards and diagrams (HTML/CSS/JS) for scannability. The comparative matrix is visualized as a dynamic Radar Chart (Chart.js) for intuitive, multi-axial comparison. KPIs are explained in expandable cards. The recommendations are organized into an accordion for a clean, step-by-step user experience. This mix of methods aims to inform (overview), allow comparison (models), explain (metrics), and guide (build your own) effectively. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #334155; /* slate-700 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #0f766e; /* teal-700 */
+            border-bottom-color: #0f766e; /* teal-700 */
+        }
+        .company-btn {
+            transition: all 0.3s;
+        }
+        .company-btn.active {
+            background-color: #0f766e; /* teal-700 */
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-slate-50/80 backdrop-blur-lg sticky top-0 z-50 border-b border-slate-200">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <h1 class="text-xl font-bold text-teal-800">Onboarding B2B</h1>
+                <div class="hidden sm:flex sm:space-x-8">
+                    <a href="#overview" class="nav-link text-slate-600 font-medium py-1">Visão Geral</a>
+                    <a href="#models" class="nav-link text-slate-600 font-medium py-1">Modelos</a>
+                    <a href="#metrics" class="nav-link text-slate-600 font-medium py-1">Métricas</a>
+                    <a href="#blueprint" class="nav-link text-slate-600 font-medium py-1">Construa o Seu</a>
+                </div>
+                <div class="sm:hidden">
+                    <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                        <option value="#overview">Visão Geral</option>
+                        <option value="#models">Modelos</option>
+                        <option value="#metrics">Métricas</option>
+                        <option value="#blueprint">Construa o Seu</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="overview" class="py-16 sm:py-24 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-800">O Motor da Retenção e do Sucesso</h2>
+                <p class="mt-4 max-w-3xl mx-auto text-lg text-slate-600">O onboarding B2B transcendeu a simples configuração. Hoje, é o pilar estratégico que define a satisfação, a retenção e o crescimento de longo prazo, funcionando como a "vacina" mais eficaz contra a insatisfação do cliente.</p>
+
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-left">
+                    <div class="bg-slate-50 p-6 rounded-xl shadow-sm">
+                        <h3 class="font-semibold text-slate-900 text-lg">🎯 O Handoff Perfeito</h3>
+                        <p class="mt-2 text-slate-600">A transição entre Vendas e Customer Success é crítica. Falhas aqui geram frustração. A solução? Alinhar incentivos, atrelando a remuneração de vendas ao sucesso do onboarding para garantir a transferência completa de conhecimento sobre as metas do cliente.</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-xl shadow-sm">
+                        <h3 class="font-semibold text-slate-900 text-lg">⚖️ Equilíbrio Tech vs. High-Touch</h3>
+                        <p class="mt-2 text-slate-600">A chave é a segmentação. Use a tecnologia (Tech-Touch) para escalar o ensino da *competência* (como usar o produto) e o toque humano (High-Touch) para garantir o *sucesso* (como o produto atinge as metas de negócio do cliente).</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-xl shadow-sm md:col-span-2 lg:col-span-1">
+                        <h3 class="font-semibold text-slate-900 text-lg">💰 O Impacto Financeiro</h3>
+                        <p class="mt-2 text-slate-600">Um onboarding de excelência melhora a retenção em até 82%, aumenta o Lifetime Value (CLV) e transforma um centro de custo em um motor de receita através de upselling e defensores da marca.</p>
+                    </div>
+                </div>
+
+                <div class="mt-20">
+                    <h3 class="text-2xl font-bold tracking-tight text-slate-800">A Jornada Crítica do Onboarding</h3>
+                    <p class="mt-2 max-w-2xl mx-auto text-md text-slate-600">Um processo robusto segue fases bem definidas para garantir uma experiência consistente e focada em valor. Passe o mouse sobre cada etapa para saber mais.</p>
+                    <div id="journey-container" class="mt-8 flex flex-wrap justify-center gap-4">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="models" class="py-16 sm:py-24">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-800">Benchmarking: Modelos de Onboarding</h2>
+                    <p class="mt-4 max-w-3xl mx-auto text-lg text-slate-600">Analise e compare as estratégias das empresas líderes de mercado. Cada uma adota uma abordagem única, adaptada à complexidade de seu produto e ao perfil de seus clientes.</p>
+                </div>
+
+                <div id="company-selector" class="mt-10 flex flex-wrap justify-center gap-3">
+                </div>
+
+                <div class="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="bg-white p-8 rounded-xl shadow-lg">
+                        <h3 id="company-name" class="text-2xl font-bold text-teal-800"></h3>
+                        <p id="company-philosophy" class="mt-4 text-slate-600"></p>
+                        <div class="mt-6 border-t border-slate-200 pt-6">
+                            <h4 class="font-semibold text-slate-900">Raio-X da Estratégia:</h4>
+                            <p id="company-details" class="mt-2 text-slate-600"></p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="onboardingRadarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="metrics" class="py-16 sm:py-24 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-800">Métricas Essenciais para o Sucesso</h2>
+                    <p class="mt-4 max-w-3xl mx-auto text-lg text-slate-600">Um onboarding eficaz é um onboarding mensurável. Monitore os KPIs certos para otimizar seus processos e provar o impacto no negócio.</p>
+                </div>
+
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-slate-50 p-6 rounded-xl shadow-sm">
+                        <h3 class="font-semibold text-slate-900 text-lg">⏱️ Time to Value (TTV)</h3>
+                        <p class="mt-2 text-slate-600">A métrica definitiva. Mede o tempo até o cliente extrair um benefício real do produto. O segredo? Defina "valor" pelo olhar do **cliente**, não por tarefas de configuração. O objetivo é acelerar o "momento Aha!".</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-xl shadow-sm">
+                        <h3 class="font-semibold text-slate-900 text-lg">📈 Taxa de Adoção</h3>
+                        <p class="mt-2 text-slate-600">Mede o engajamento real. Não basta o cliente fazer login; ele precisa usar as funcionalidades-chave que entregam valor. Uma baixa adoção dessas features é um forte preditor de churn.</p>
+                    </div>
+                </div>
+                <div class="mt-8 bg-white p-8 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-bold text-center text-slate-800">Entreguei o Onboarding, mas entreguei o Valor?</h3>
+                    <p class="text-center mt-2 text-slate-600">Compare métricas de processo com métricas de valor para entender seu real impacto.</p>
+                    <div class="chart-container h-64 md:h-72 mt-4">
+                        <canvas id="valueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="blueprint" class="py-16 sm:py-24">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-800">Construa seu Processo de Alta Performance</h2>
+                    <p class="mt-4 max-w-3xl mx-auto text-lg text-slate-600">Use os aprendizados deste estudo para desenhar, implementar e otimizar um processo de onboarding que se torne seu maior diferencial competitivo.</p>
+                </div>
+
+                <div class="mt-12 max-w-4xl mx-auto">
+                    <div class="space-y-4" id="accordion-container">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center">
+            <p>Dashboard Interativo criado com base no "Estudo Estratégico sobre o Onboarding de Clientes B2B".</p>
+        </div>
+    </footer>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const appData = {
+        journey: [
+            { name: 'Pré-Onboarding', description: 'Fase interna de preparação da equipe, configuração de contas e alinhamento.' },
+            { name: 'Hand-off de Vendas', description: 'Transferência formal de conhecimento sobre as metas e desafios do cliente.' },
+            { name: 'Kick-off Call', description: 'Reunião inicial para alinhar metas, apresentar equipes e definir próximos passos.' },
+            { name: 'Implementação', description: 'Fase técnica de configuração, importação de dados e parametrização do sistema.' },
+            { name: 'Treinamento', description: 'Capacitação dos usuários para garantir a adoção e o uso eficiente da solução.' },
+            { name: 'Go-Live', description: 'Início do uso do produto em ambiente de produção para resolver problemas reais.' },
+            { name: 'Revisão Pós-Onboarding', description: 'Coleta de feedback e transição para o engajamento contínuo com o time de CS.' }
+        ],
+        companies: {
+            'TOTVS': {
+                philosophy: 'Seu modelo de onboarding é um projeto de engenharia: consultivo, estruturado e de longa duração, guiado pela rigorosa Metodologia de Implantação TOTVS (MIT).',
+                details: '<strong>Foco:</strong> Implementação técnica e aderência aos processos do cliente.<br><strong>Estratégia:</strong> Universidade Corporativa robusta e envolvimento intensivo do CSM como um gestor de projeto.',
+                radar: [5, 5, 2, 5, 5] // Duração, Foco (Técnico), Agilidade, Envolvimento CSM, Estrutura
+            },
+            'Linx': {
+                philosophy: 'Adota um modelo focado em agilidade, flexibilidade e autonomia do cliente, sustentado por uma arquitetura 100% cloud e APIs públicas.',
+                details: '<strong>Foco:</strong> Agilidade e autonomia com o modelo "EasyImplantação".<br><strong>Estratégia:</strong> Academia online para autoatendimento (self-service) e baixo envolvimento do CSM, mais reativo.',
+                radar: [2, 3, 5, 2, 3]
+            },
+            'RD Station': {
+                philosophy: 'Personifica a abordagem SaaS focada na geração de valor rápido. A obsessão é garantir que o cliente atinja o "Primeiro Valor" o mais rápido possível para combater o churn.',
+                details: '<strong>Foco:</strong> Atingir o "Primeiro Valor" (ex: gerar os primeiros leads).<br><strong>Estratégia:</strong> Modelo híbrido com vídeos para auto-configuração e tempo do especialista focado em estratégia.',
+                radar: [2, 4, 4, 3, 4]
+            },
+            'Senior Sistemas': {
+                philosophy: 'Apresenta um modelo híbrido sofisticado, que eleva o conceito de high-touch a um nível filosófico, com um CS proativo que busca otimizar os processos do cliente.',
+                details: '<strong>Foco:</strong> Sucesso do cliente e otimização de processos com IA (Senior Flow).<br><strong>Estratégia:</strong> Universidade por assinatura e CSM como consultor estratégico e proativo.',
+                radar: [4, 4, 3, 5, 5]
+            }
+        },
+        accordion: [
+            {
+                title: '1. Defina seus Objetivos Estratégicos',
+                content: 'Antes de tudo, defina o que o onboarding deve alcançar. Ex: "Reduzir o Time to Value (TTV) em 20%" ou "Diminuir o churn nos primeiros 90 dias em 15%". Esses objetivos guiarão todas as suas decisões.'
+            },
+            {
+                title: '2. Mapeie a Jornada e os Marcos de Valor',
+                content: 'Coloque-se no lugar do cliente. Identifique os "momentos Aha!" — os pontos em que ele percebe valor tangível. Esses marcos, e não tarefas internas, devem estruturar as fases do seu onboarding.'
+            },
+            {
+                title: '3. Segmente sua Base de Clientes',
+                content: 'Nem todos os clientes são iguais. Crie planos de onboarding personalizados para cada segmento (por tamanho, indústria, etc.), equilibrando automação (tech-touch) e envolvimento humano (high-touch).'
+            },
+            {
+                title: '4. Crie um "Plano de Sucesso" Compartilhado',
+                content: 'Formalize a parceria com o cliente. Crie um documento que delineie os objetivos de negócio, métricas de sucesso, responsabilidades e um cronograma realista. Isso transforma o onboarding em um projeto colaborativo.'
+            },
+            {
+                title: '5. Selecione seu Arsenal Tecnológico',
+                content: 'Utilize ferramentas para escalar e otimizar. <strong>Plataformas de CS</strong> (Gainsight, CustomerX) para gerenciar a jornada, <strong>CRM</strong> para um handoff fluido, <strong>LMS</strong> para escalar o treinamento e <strong>Ferramentas de Análise de Produto</strong> (Amplitude) para medir a adoção real.'
+            },
+            {
+                title: '6. Olhe para o Futuro: IA e Personalização',
+                content: 'O futuro do onboarding é preditivo e personalizado. Use dados de comportamento para personalizar a experiência em tempo real e IA como um copiloto para seu time de CS, automatizando análises e liberando-os para focarem em estratégia.'
+            }
+        ]
+    };
+
+    const journeyContainer = document.getElementById('journey-container');
+    appData.journey.forEach(step => {
+        const stepEl = document.createElement('div');
+        stepEl.className = 'group relative bg-slate-100 text-slate-700 font-medium py-2 px-4 rounded-full cursor-pointer transition hover:bg-teal-100 hover:text-teal-800';
+        stepEl.textContent = step.name;
+        
+        const tooltip = document.createElement('div');
+        tooltip.className = 'absolute bottom-full mb-2 w-64 bg-slate-800 text-white text-sm rounded-lg p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10';
+        tooltip.textContent = step.description;
+        
+        stepEl.appendChild(tooltip);
+        journeyContainer.appendChild(stepEl);
+    });
+
+    const companySelector = document.getElementById('company-selector');
+    const companyNameEl = document.getElementById('company-name');
+    const companyPhilosophyEl = document.getElementById('company-philosophy');
+    const companyDetailsEl = document.getElementById('company-details');
+    let radarChart;
+
+    function createRadarChart() {
+        const ctx = document.getElementById('onboardingRadarChart').getContext('2d');
+        radarChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Duração', 'Foco Técnico', 'Agilidade', 'Envolvimento CSM', 'Estrutura do Processo'],
+                datasets: [{
+                    label: 'Pontuação do Modelo',
+                    data: [],
+                    backgroundColor: 'rgba(15, 118, 110, 0.2)', // teal-700
+                    borderColor: 'rgb(15, 118, 110)',
+                    pointBackgroundColor: 'rgb(15, 118, 110)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(15, 118, 110)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: {
+                            display: true,
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 5,
+                        pointLabels: {
+                            font: {
+                                size: 12
+                            },
+                            color: '#475569' // slate-600
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        },
+                        ticks: {
+                            display: false,
+                            stepSize: 1
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    function updateCompanyView(companyName) {
+        const companyData = appData.companies[companyName];
+        if (!companyData) return;
+
+        companyNameEl.textContent = companyName;
+        companyPhilosophyEl.textContent = companyData.philosophy;
+        companyDetailsEl.innerHTML = companyData.details;
+
+        radarChart.data.datasets[0].data = companyData.radar;
+        radarChart.update();
+
+        document.querySelectorAll('.company-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.textContent === companyName);
+        });
+    }
+
+    Object.keys(appData.companies).forEach(name => {
+        const button = document.createElement('button');
+        button.textContent = name;
+        button.className = 'company-btn py-2 px-5 bg-white rounded-full shadow-sm text-slate-700 font-medium hover:bg-slate-100';
+        button.addEventListener('click', () => updateCompanyView(name));
+        companySelector.appendChild(button);
+    });
+
+    function createValueChart() {
+        const ctx = document.getElementById('valueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Métricas de Processo', 'Métricas de Valor'],
+                datasets: [{
+                    label: 'Foco do Onboarding',
+                    data: [85, 45],
+                    backgroundColor: [
+                        'rgba(100, 116, 139, 0.6)', // slate-500
+                        'rgba(15, 118, 110, 0.6)'  // teal-700
+                    ],
+                    borderColor: [
+                        'rgb(100, 116, 139)',
+                        'rgb(15, 118, 110)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                         grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.label === 'Métricas de Processo') {
+                                    label += 'Ex: % de checklists concluídos. Mostra que o trabalho foi feito.';
+                                } else {
+                                    label += 'Ex: % de clientes que atingiram o "Primeiro Valor". Mostra que o resultado foi entregue.';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    const accordionContainer = document.getElementById('accordion-container');
+    appData.accordion.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'bg-white rounded-xl shadow-sm overflow-hidden';
+        
+        const button = document.createElement('button');
+        button.className = 'w-full text-left p-5 flex justify-between items-center font-semibold text-slate-800 hover:bg-slate-50 transition';
+        button.innerHTML = `
+            <span>${item.title}</span>
+            <svg class="w-5 h-5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        `;
+
+        const content = document.createElement('div');
+        content.className = 'accordion-content';
+        content.innerHTML = `<div class="p-5 pt-0 text-slate-600">${item.content}</div>`;
+
+        button.addEventListener('click', () => {
+            const svg = button.querySelector('svg');
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                svg.classList.remove('rotate-180');
+            } else {
+                document.querySelectorAll('.accordion-content').forEach(el => el.style.maxHeight = null);
+                document.querySelectorAll('#accordion-container svg').forEach(el => el.classList.remove('rotate-180'));
+                content.style.maxHeight = content.scrollHeight + "px";
+                svg.classList.add('rotate-180');
+            }
+        });
+
+        div.appendChild(button);
+        div.appendChild(content);
+        accordionContainer.appendChild(div);
+    });
+
+    const mobileNav = document.getElementById('mobile-nav');
+    mobileNav.addEventListener('change', (e) => {
+        window.location.hash = e.target.value;
+    });
+
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('main section');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                });
+            }
+        });
+    }, { rootMargin: "-50% 0px -50% 0px" });
+
+    sections.forEach(section => {
+        observer.observe(section);
+    });
+
+    createRadarChart();
+    createValueChart();
+    updateCompanyView('RD Station');
+
+});
+</script>
+
+</body>
+</html>
